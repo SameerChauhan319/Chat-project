@@ -1,0 +1,35 @@
+Task 04: Nexus Chat - Real-Time Messaging Platform
+==================================================
+
+1. TECHNOLOGIES USED
+--------------------
+- Backend: Node.js with Express.js
+- Real-Time Communication: Socket.io (WebSocket implementation)
+- Database: SQLite3 (Persistent chat history and user accounts)
+- Security: bcrypt (Password hashing), jsonwebtoken (JWT sessions)
+- Frontend: Vanilla HTML5, CSS3 (Glassmorphic Design), Vanilla JavaScript
+
+2. CORE FEATURES
+----------------
+- Secure User Authentication: Register and login with persistent sessions.
+- Multi-Room Support: Switch between different chat channels (Global, Announcements, Tech Support).
+- Persistent Chat History: Messages are saved to the database and reloaded when you join a room.
+- Real-Time Presence: See which users are currently online in the sidebar.
+- Typing Indicators: Real-time feedback when other users are typing messages.
+- Message Search: A dynamic search bar to filter messages within the current channel.
+- Attachment Simulation: Share links or file references instantly through the interface.
+- Premium UI: Sleek dark-mode interface with smooth animations and responsive design.
+
+3. HOW TO RUN
+-------------
+1. Navigate to the project folder: `cd task-04-chat`
+2. Install dependencies: `npm install`
+3. Start the server: `node server.js`
+4. Open your browser at: `http://localhost:3003`
+
+4. PROJECT ARCHITECTURE
+-----------------------
+- server.js: Initializes Express, Socket.io, and the SQLite database. Handles REST API routes for authentication and WebSocket events for messaging.
+- public/index.html: The SPA structure containing the Auth views and the Chat Dashboard.
+- public/style.css: Custom design system with glassmorphism and smooth transitions.
+- public/app.js: Handles client-side socket logic, DOM updates, and API interactions.
