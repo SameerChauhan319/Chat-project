@@ -18,7 +18,12 @@ const fs = require('fs');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+    cors: {
+        origin: "*",
+        methods: ["GET", "POST"]
+    }
+});
 
 const PORT = process.env.PORT || 3003;
 const SECRET_KEY = 'prodigy_chat_secure_8811';
@@ -32,6 +37,17 @@ if (!fs.existsSync('./uploads')) {
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Manual CORS Middleware
+app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+    if (req.method === 'OPTIONS') {
+        res.header('Access-Control-Allow-Methods', 'PUT, POST, PATCH, DELETE, GET');
+        return res.status(200).json({});
+    }
+    next();
+});
 
 // Storage
 const storage = multer.diskStorage({
@@ -100,13 +116,24 @@ app.post('/api/register', async (req, res) => {
 
 app.post('/api/login', (req, res) => {
     const { username, password } = req.body;
+    console.log(`[CHAT] Login attempt for: ${username}`);
     db.get("SELECT * FROM users WHERE username = ?", [username], async (err, user) => {
-        if (err) return res.status(500).json({ error: err.message });
-        if (!user) return res.status(400).json({ error: 'User not found' });
+        if (err) {
+            console.error('[CHAT] Database error during login:', err);
+            return res.status(500).json({ error: err.message });
+        }
+        if (!user) {
+            console.warn(`[CHAT] Login failed: User ${username} not found`);
+            return res.status(400).json({ error: 'User not found' });
+        }
 
         const match = await bcrypt.compare(password, user.password);
-        if (!match) return res.status(400).json({ error: 'Invalid password' });
+        if (!match) {
+            console.warn(`[CHAT] Login failed: Invalid password for ${username}`);
+            return res.status(400).json({ error: 'Invalid password' });
+        }
 
+        console.log(`[CHAT] Login successful: ${username}`);
         const token = jwt.sign({ id: user.id, username: user.username }, SECRET_KEY, { expiresIn: '24h' });
         res.json({ token, username: user.username });
     });

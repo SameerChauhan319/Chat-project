@@ -28,6 +28,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const messageSearchInput = document.getElementById('message-search-input');
     const attachmentBtn = document.getElementById('attachment-btn');
 
+    // --- API Configuration ---
+    // Task 04 backend is usually on port 3003
+    const API_BASE_URL = (window.location.port === '5500' || window.location.port === '5503') ? 'http://localhost:3003' : '';
+
     // --- State ---
     let token = localStorage.getItem('nexus_token');
     let currentUser = localStorage.getItem('nexus_user');
@@ -82,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const password = document.getElementById('reg-password').value;
 
         try {
-            const res = await fetch('/api/register', {
+            const res = await fetch(`${API_BASE_URL}/api/register`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, email, password })
@@ -96,7 +100,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 showMessage(data.error || 'Registration failed', true);
             }
         } catch (err) {
-            showMessage('Server connection error', true);
+            console.error('Registration error:', err);
+            showMessage('Connection error. Is the backend server running on port 3003?', true);
         }
     });
 
@@ -107,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const password = document.getElementById('login-password').value;
 
         try {
-            const res = await fetch('/api/login', {
+            const res = await fetch(`${API_BASE_URL}/api/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, password })
@@ -124,7 +129,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 showMessage(data.error || 'Login failed', true);
             }
         } catch (err) {
-            showMessage('Server connection error', true);
+            console.error('Login error:', err);
+            showMessage('Connection error. Is the backend server running on port 3003?', true);
         }
     });
 
@@ -149,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function initSocket() {
-        socket = io();
+        socket = io(API_BASE_URL);
 
         socket.emit('join-room', { room: currentRoom, username: currentUser });
 
@@ -216,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const formData = new FormData();
         formData.append('image', file);
 
-        const res = await fetch('/api/upload', {
+        const res = await fetch(`${API_BASE_URL}/api/upload`, {
             method: 'POST',
             body: formData
         });
